@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAMAICA | Wagwan World</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --jamaica-green: #009B3A;
+            --jamaica-gold: #FED100;
+            --jamaica-black: #000000;
+            --jamaica-cyan: #00D2FF;
+        }
+
+        body {
+            font-family: 'Oswald', sans-serif;
+            background-color: #050505;
+            color: white;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-mono { font-family: 'Space Mono', monospace; }
+
+        /* Custom Cursor */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--jamaica-gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+            mix-blend-mode: difference;
+        }
+        #cursor.hovered {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(254, 209, 0, 0.2);
+            border-color: transparent;
+        }
+
+        /* Glitch Effect */
+        .glitch-wrapper { position: relative; }
+        .glitch {
+            position: relative;
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #050505;
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim {
+            0% { clip: rect(33px, 9999px, 11px, 0); }
+            20% { clip: rect(89px, 9999px, 69px, 0); }
+            40% { clip: rect(10px, 9999px, 86px, 0); }
+            60% { clip: rect(55px, 9999px, 2px, 0); }
+            80% { clip: rect(23px, 9999px, 95px, 0); }
+            100% { clip: rect(71px, 9999px, 48px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(15px, 9999px, 91px, 0); }
+            20% { clip: rect(4px, 9999px, 16px, 0); }
+            40% { clip: rect(76px, 9999px, 30px, 0); }
+            60% { clip: rect(32px, 9999px, 68px, 0); }
+            80% { clip: rect(96px, 9999px, 9px, 0); }
+            100% { clip: rect(58px, 9999px, 74px, 0); }
+        }
+
+        /* Grain Overlay */
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9000;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Marquee */
+        .marquee-container { overflow: hidden; white-space: nowrap; }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Audio Visualizer Bars */
+        .bar {
+            width: 6px;
+            background: var(--jamaica-gold);
+            margin: 0 2px;
+            animation: equalize 1s infinite;
+        }
+        @keyframes equalize {
+            0% { height: 10px; }
+            50% { height: 40px; }
+            100% { height: 10px; }
+        }
+        .bar:nth-child(2) { animation-delay: 0.2s; background: var(--jamaica-green); }
+        .bar:nth-child(3) { animation-delay: 0.4s; }
+        .bar:nth-child(4) { animation-delay: 0.1s; background: var(--jamaica-green); }
+        .bar:nth-child(5) { animation-delay: 0.3s; }
+
+        /* Text Stroke */
+        .text-stroke {
+            -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+            color: transparent;
+        }
+
+        /* Page Transitions */
+        .page-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .page-section.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Catalog Styles */
+        .catalog-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .catalog-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        
+        .vinyl-spin {
+            animation: spin 4s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .filter-btn.active {
+            background-color: var(--jamaica-gold);
+            color: black;
+        }
+
+        /* Food specific */
+        .food-card-inner {
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+        .food-card:hover .food-card-inner {
+            transform: rotateY(180deg);
+        }
+        .food-card-front, .food-card-back {
+            backface-visibility: hidden;
+        }
+        .food-card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-yellow-400 selection:text-black">
+
+    <!-- Custom Cursor -->
+    <div id="cursor"></div>
+    <div class="grain"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-4 flex justify-between items-center mix-blend-difference text-white transition-all duration-300" id="navbar">
+        <div class="text-2xl font-bold tracking-tighter hover-trigger cursor-pointer" data-cursor="hovered" onclick="router.navigate('home')">JAMROCK.</div>
+        <div class="hidden md:flex gap-8 font-mono text-sm tracking-widest">
+            <a href="#" onclick="router.navigate('music')" class="hover:text-yellow-400 transition-colors hover-trigger" data-cursor="hovered">MUSIC</a>
+            <a href="#" onclick="router.navigate('food')" class="hover:text-yellow-400 transition-colors hover-trigger" data-cursor="hovered">FOOD</a>
+            <a href="#" onclick="router.navigate('culture')" class="hover:text-yellow-400 transition-colors hover-trigger" data-cursor="hovered">CULTURE</a>
+        </div>
+        <button class="border border-white px-4 py-2 text-xs font-bold hover:bg-white hover:text-black transition-all hover-trigger" data-cursor="hovered">
+            VISIT NOW
+        </button>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page-section active">
+        <header class="relative h-screen w-full flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img src="https://kimi-web-img.moonshot.cn/img/dynamic-media-cdn.tripadvisor.com/a9dce7a35a7abb563fc223636039103ea5463f47.jpg" 
+                     alt="Jamaica Beach" 
+                     class="w-full h-full object-cover opacity-60 scale-110" id="hero-bg">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-[#050505]"></div>
+            </div>
+
+            <div class="relative z-10 text-center px-4">
+                <div class="flex justify-center mb-6 gap-1 h-12 items-end">
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                </div>
+                <h1 class="glitch text-7xl md:text-9xl font-bold mb-2" data-text="WAGWAN">WAGWAN</h1>
+                <h2 class="font-serif italic text-3xl md:text-5xl text-yellow-400 mb-8">Welcome to Paradise</h2>
+                <p class="font-mono text-sm md:text-base max-w-lg mx-auto text-gray-300 leading-relaxed mb-10">
+                    EXPERIENCE THE VIBRANT SOUL OF THE CARIBBEAN. 
+                    <br>ONE LOVE. ONE HEART.
+                </p>
+                <div class="flex gap-4 justify-center">
+                    <button onclick="router.navigate('music')" class="bg-yellow-400 text-black px-8 py-3 font-bold hover:bg-white transition-colors hover-trigger" data-cursor="hovered">EXPLORE MUSIC</button>
+                    <button onclick="router.navigate('food')" class="border border-white px-8 py-3 font-bold hover:bg-white hover:text-black transition-colors hover-trigger" data-cursor="hovered">TASTE FOOD</button>
+                </div>
+            </div>
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+            </div>
+        </header>
+
+        <div class="bg-yellow-400 text-black py-3 marquee-container border-y-4 border-black">
+            <div class="marquee-content font-bold text-xl tracking-widest">
+                JAMAICA • OUT OF MANY, ONE PEOPLE • KINGSTON • MONTEGO BAY • NEGRIL • OCHO RIOS • JAMAICA • OUT OF MANY, ONE PEOPLE • KINGSTON • MONTEGO BAY • NEGRIL • OCHO RIOS •
+            </div>
+        </div>
+
+        <section class="relative py-32 px-6 md:px-20 bg-[#050505]">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
+                <div class="md:col-span-5 relative z-10">
+                    <h3 class="font-mono text-green-500 mb-2 tracking-widest">01 / THE VIBE</h3>
+                    <h2 class="text-6xl md:text-8xl font-bold mb-8 leading-none glitch-wrapper">
+                        <span class="block">ISLAND</span>
+                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-green-500">SOUL</span>
+                    </h2>
+                    <p class="font-serif text-xl text-gray-400 leading-relaxed mb-8 border-l-2 border-yellow-400 pl-6">
+                        Jamaica is more than a destination; it's a rhythm that moves you. From the bustling streets of Kingston to the serene Blue Mountains, the spirit of the people is infectious.
+                    </p>
+                    <button onclick="router.navigate('culture')" class="inline-block border-b-2 border-white pb-1 hover:text-yellow-400 hover:border-yellow-400 transition-all hover-trigger" data-cursor="hovered">DISCOVER THE ROOTS</button>
+                </div>
+                <div class="md:col-span-7 relative">
+                    <div class="img-hover-zoom rounded-lg overflow-hidden shadow-2xl shadow-green-900/20 transform rotate-2 hover:rotate-0 transition-transform duration-500">
+                        <img src="https://kimi-web-img.moonshot.cn/img/assets.simpleviewinc.com/e1713dc7b8183f7e76cd35d65618db9984e3ac3d.jpg" alt="Kingston Street Art" class="w-full h-[600px] object-cover">
+                    </div>
+                    <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-yellow-400 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-pulse"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="relative py-32 bg-black overflow-hidden">
+            <div class="absolute top-0 right-0 p-10 opacity-10 pointer-events-none">
+                <h1 class="text-[20vw] font-bold leading-none text-stroke">REGGAE</h1>
+            </div>
+            <div class="container mx-auto px-6 relative z-10">
+                <div class="flex flex-col md:flex-row items-end gap-12">
+                    <div class="w-full md:w-1/2">
+                        <div class="relative group hover-trigger" data-cursor="hovered">
+                            <div class="absolute inset-0 bg-yellow-400 translate-x-4 translate-y-4 transition-transform group-hover:translate-x-2 group-hover:translate-y-2"></div>
+                            <img src="https://kimi-web-img.moonshot.cn/img/reggaegenealogy.org/c58952ef07462e4bddb94f56679a3896ecd0339a.jpg" alt="Bob Marley" class="relative w-full grayscale group-hover:grayscale-0 transition-all duration-700 border-2 border-white">
+                            <div class="absolute bottom-4 left-4 bg-black/80 px-4 py-2 font-mono text-xs text-yellow-400">LEGACY OF THE KING</div>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 pb-12">
+                        <h3 class="font-mono text-red-500 mb-4">02 / THE SOUND</h3>
+                        <h2 class="text-5xl md:text-7xl font-bold mb-6">ONE GOOD THING ABOUT MUSIC</h2>
+                        <p class="text-gray-400 text-lg mb-8 max-w-md">
+                            When it hits you, you feel no pain. From the roots of reggae in Trench Town to the global explosion of dancehall, Jamaica is the heartbeat of modern music.
+                        </p>
+                        <button onclick="router.navigate('music')" class="bg-white text-black px-8 py-3 font-bold hover:bg-yellow-400 transition-colors hover-trigger" data-cursor="hovered">LISTEN CATALOG</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-32 px-6 bg-[#0a0a0a]">
+            <div class="text-center mb-20">
+                <h3 class="font-mono text-yellow-400 mb-2">03 / THE FLAVOR</h3>
+                <h2 class="text-6xl font-bold mb-4">TASTE THE ISLAND</h2>
+                <p class="text-gray-500 font-serif italic mb-8">Spicy, sweet, and everything in between.</p>
+                <button onclick="router.navigate('food')" class="border border-yellow-400 text-yellow-400 px-6 py-2 hover:bg-yellow-400 hover:text-black transition-colors hover-trigger" data-cursor="hovered">VIEW FULL MENU</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-7xl mx-auto">
+                <div class="group relative h-[500px] overflow-hidden cursor-pointer hover-trigger" data-cursor="hovered">
+                    <img src="https://kimi-web-img.moonshot.cn/img/cdn.britannica.com/38efcf341b1ab40916c8403146b5385f37d5ce60.jpg" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:rotate-1" alt="Jerk Chicken">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-0 left-0 p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <h3 class="text-3xl font-bold text-yellow-400 mb-2">JERK CHICKEN</h3>
+                        <p class="text-sm text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">Smoked over pimento wood, scotch bonnet heat, and allspice warmth.</p>
+                    </div>
+                </div>
+                <div class="group relative h-[500px] overflow-hidden cursor-pointer hover-trigger md:mt-12" data-cursor="hovered">
+                    <img src="https://kimi-web-img.moonshot.cn/img/thumbs.dreamstime.com/69c3c628a441233e2e2880eb04b29cc7b11031c5.jpg" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:-rotate-1" alt="Tropical Fruits">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-0 left-0 p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <h3 class="text-3xl font-bold text-green-400 mb-2">FRESH FRUITS</h3>
+                        <p class="text-sm text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">Mangoes, soursop, and ackee straight from the tree.</p>
+                    </div>
+                </div>
+                <div class="group relative h-[500px] overflow-hidden cursor-pointer hover-trigger" data-cursor="hovered">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.sandals.co.uk/99e2a534038ba2c25a72ed2b6a5749c1aba19603.png" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:rotate-1" alt="Seafood">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-0 left-0 p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <h3 class="text-3xl font-bold text-cyan-400 mb-2">ESCOVITCH FISH</h3>
+                        <p class="text-sm text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">Fried red snapper dressed in spicy vinegar and vegetables.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 bg-gradient-to-b from-[#0a0a0a] to-[#001a0d]">
+            <div class="px-6 md:px-20 mb-12 flex justify-between items-end">
+                <div>
+                    <h3 class="font-mono text-cyan-400 mb-2">04 / THE LAND</h3>
+                    <h2 class="text-5xl md:text-7xl font-bold">NATURAL HIGH</h2>
+                </div>
+            </div>
+            <div class="flex overflow-x-auto pb-12 px-6 md:px-20 gap-8 snap-x hide-scrollbar" id="nature-scroll">
+                <div class="min-w-[80vw] md:min-w-[40vw] snap-center relative group">
+                    <div class="h-[60vh] overflow-hidden rounded-xl">
+                        <img src="https://kimi-web-img.moonshot.cn/img/i0.wp.com/553893da8f8c082c95acf10e049dc310b082a4a3.jpg" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Blue Mountains">
+                    </div>
+                    <div class="mt-4 flex justify-between items-start">
+                        <h4 class="text-2xl font-bold">BLUE MOUNTAINS</h4>
+                        <span class="font-mono text-xs border border-white/30 px-2 py-1 rounded">ELEVATION 2,256M</span>
+                    </div>
+                </div>
+                <div class="min-w-[80vw] md:min-w-[40vw] snap-center relative group">
+                    <div class="h-[60vh] overflow-hidden rounded-xl">
+                        <img src="https://kimi-web-img.moonshot.cn/img/t4.ftcdn.net/54d3f67aef9c5337118d8d33824857afeff5b5b8.jpg" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Blue Mountains View">
+                    </div>
+                    <div class="mt-4 flex justify-between items-start">
+                        <h4 class="text-2xl font-bold">MISTY PEAKS</h4>
+                        <span class="font-mono text-xs border border-white/30 px-2 py-1 rounded">COFFEE REGION</span>
+                    </div>
+                </div>
+                <div class="min-w-[80vw] md:min-w-[40vw] snap-center relative group">
+                    <div class="h-[60vh] overflow-hidden rounded-xl">
+                        <img src="https://kimi-web-img.moonshot.cn/img/www.shutterstock.com/3e74c9cc4d7a9be23410409e9f8b0690559b3388.jpg" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Kingston Harbor">
+                    </div>
+                    <div class="mt-4 flex justify-between items-start">
+                        <h4 class="text-2xl font-bold">KINGSTON HARBOR</h4>
+                        <span class="font-mono text-xs border border-white/30 px-2 py-1 rounded">7TH LARGEST</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- MUSIC CATALOG PAGE -->
+    <div id="page-music" class="page-section">
+        <div class="pt-32 pb-20 px-6 md:px-20 bg-gradient-to-b from-black to-[#1a0505] min-h-screen">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 border-b border-white/10 pb-8">
+                <div>
+                    <h3 class="font-mono text-red-500 mb-2">CATALOG 01</h3>
+                    <h1 class="text-7xl md:text-9xl font-bold glitch" data-text="THE SOUND">THE SOUND</h1>
+                    <p class="font-serif text-xl text-gray-400 mt-4 max-w-lg">From Trench Town to the world stage. Explore the genres and legends that defined a culture.</p>
+                </div>
+                <div class="mt-8 md:mt-0">
+                    <div class="flex gap-2 flex-wrap" id="music-filters">
+                        <button class="filter-btn active px-4 py-2 border border-white/30 text-xs font-mono hover:bg-white hover:text-black transition-all" data-filter="all">ALL</button>
+                        <button class="filter-btn px-4 py-2 border border-white/30 text-xs font-mono hover:bg-white hover:text-black transition-all" data-filter="reggae">REGGAE</button>
+                        <button class="filter-btn px-4 py-2 border border-white/30 text-xs font-mono hover:bg-white hover:text-black transition-all" data-filter="dancehall">DANCEHALL</button>
+                        <button class="filter-btn px-4 py-2 border border-white/30 text-xs font-mono hover:bg-white hover:text-black transition-all" data-filter="ska">SKA</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="music-grid">
+                <!-- Bob Marley -->
+                <div class="catalog-card group bg-white/5 border border-white/10 p-6 rounded-xl hover:border-yellow-400/50 transition-colors" data-genre="reggae">
+                    <div class="relative aspect-square mb-6 overflow-hidden rounded-lg bg-black">
+                        <img src="https://kimi-web-img.moonshot.cn/img/reggaegenealogy.org/c58952ef07462e4bddb94f56679a3896ecd0339a.jpg" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" alt="Bob Marley">
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+                            <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center text-black text-2xl hover:scale-110 transition-transform cursor-pointer hover-trigger" data-cursor="hovered">
+                                <i class="fas fa-play ml-1"></i>
+                            </div>
+                        </div>
+                        <div class="absolute top-2 right-2 bg-red-600 text-xs font-bold px-2 py-1 rounded">LEGEND</div>
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-1 group-hover:text-yellow-400 transition-colors">Bob Marley</h3>
+                            <p class="font-mono text-xs text-gray-500 mb-3">REGGAE • ROOTS</p>
+                        </div>
+                        <span class="text-xs border border-white/20 px-2 py-1 rounded font-mono">1945-1981</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4 line-clamp-2">The King of Reggae. Bringing the message of Rastafari and unity to the global stage.</p>
+                    <div class="flex gap-2">
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">No Woman No Cry</span>
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">Redemption Song</span>
+                    </div>
+                </div>
+
+                <!-- Vybz Kartel -->
+                <div class="catalog-card group bg-white/5 border border-white/10 p-6 rounded-xl hover:border-yellow-400/50 transition-colors" data-genre="dancehall">
+                    <div class="relative aspect-square mb-6 overflow-hidden rounded-lg bg-black">
+                        <div class="w-full h-full bg-gradient-to-br from-purple-900 to-black flex items-center justify-center">
+                            <span class="text-6xl font-bold text-white/20">VK</span>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+                            <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center text-black text-2xl hover:scale-110 transition-transform cursor-pointer hover-trigger" data-cursor="hovered">
+                                <i class="fas fa-play ml-1"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-1 group-hover:text-yellow-400 transition-colors">Vybz Kartel</h3>
+                            <p class="font-mono text-xs text-gray-500 mb-3">DANCEHALL • KING</p>
+                        </div>
+                        <span class="text-xs border border-white/20 px-2 py-1 rounded font-mono">ACTIVE</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4 line-clamp-2">The World Boss. A prolific lyricist who revolutionized the dancehall sound.</p>
+                    <div class="flex gap-2">
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">Romping Shop</span>
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">Fever</span>
+                    </div>
+                </div>
+
+                <!-- Jimmy Cliff -->
+                <div class="catalog-card group bg-white/5 border border-white/10 p-6 rounded-xl hover:border-yellow-400/50 transition-colors" data-genre="reggae">
+                    <div class="relative aspect-square mb-6 overflow-hidden rounded-lg bg-black">
+                        <div class="w-full h-full bg-gradient-to-br from-green-900 to-black flex items-center justify-center">
+                            <span class="text-6xl font-bold text-white/20">JC</span>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+                            <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center text-black text-2xl hover:scale-110 transition-transform cursor-pointer hover-trigger" data-cursor="hovered">
+                                <i class="fas fa-play ml-1"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-1 group-hover:text-yellow-400 transition-colors">Jimmy Cliff</h3>
+                            <p class="font-mono text-xs text-gray-500 mb-3">REGGAE • SKA</p>
+                        </div>
+                        <span class="text-xs border border-white/20 px-2 py-1 rounded font-mono">1948-2025</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4 line-clamp-2">Inducted into the Rock and Roll Hall of Fame. Known for "The Harder They Come".</p>
+                    <div class="flex gap-2">
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">Many Rivers</span>
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">You Can Get It</span>
+                    </div>
+                </div>
+
+                <!-- Sean Paul -->
+                <div class="catalog-card group bg-white/5 border border-white/10 p-6 rounded-xl hover:border-yellow-400/50 transition-colors" data-genre="dancehall">
+                    <div class="relative aspect-square mb-6 overflow-hidden rounded-lg bg-black">
+                        <div class="w-full h-full bg-gradient-to-br from-yellow-900 to-black flex items-center justify-center">
+                            <span class="text-6xl font-bold text-white/20">SP</span>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+                            <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center text-black text-2xl hover:scale-110 transition-transform cursor-pointer hover-trigger" data-cursor="hovered">
+                                <i class="fas fa-play ml-1"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-1 group-hover:text-yellow-400 transition-colors">Sean Paul</h3>
+                            <p class="font-mono text-xs text-gray-500 mb-3">DANCEHALL • POP</p>
+                        </div>
+                        <span class="text-xs border border-white/20 px-2 py-1 rounded font-mono">ACTIVE</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4 line-clamp-2">The Dutty Paul. Bridging dancehall with mainstream pop success globally.</p>
+                    <div class="flex gap-2">
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">Get Busy</span>
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">Temperature</span>
+                    </div>
+                </div>
+
+                <!-- Toots Hibbert -->
+                <div class="catalog-card group bg-white/5 border border-white/10 p-6 rounded-xl hover:border-yellow-400/50 transition-colors" data-genre="ska">
+                    <div class="relative aspect-square mb-6 overflow-hidden rounded-lg bg-black">
+                        <div class="w-full h-full bg-gradient-to-br from-orange-900 to-black flex items-center justify-center">
+                            <span class="text-6xl font-bold text-white/20">TH</span>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+                            <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center text-black text-2xl hover:scale-110 transition-transform cursor-pointer hover-trigger" data-cursor="hovered">
+                                <i class="fas fa-play ml-1"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-1 group-hover:text-yellow-400 transition-colors">Toots Hibbert</h3>
+                            <p class="font-mono text-xs text-gray-500 mb-3">SKA • ROCKSTEADY</p>
+                        </div>
+                        <span class="text-xs border border-white/20 px-2 py-1 rounded font-mono">1942-2020</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4 line-clamp-2">Credited with naming the genre "Reggae". Frontman of Toots and the Maytals.</p>
+                    <div class="flex gap-2">
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">Pressure Drop</span>
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">54-46</span>
+                    </div>
+                </div>
+
+                <!-- Shaggy -->
+                <div class="catalog-card group bg-white/5 border border-white/10 p-6 rounded-xl hover:border-yellow-400/50 transition-colors" data-genre="dancehall">
+                    <div class="relative aspect-square mb-6 overflow-hidden rounded-lg bg-black">
+                        <div class="w-full h-full bg-gradient-to-br from-blue-900 to-black flex items-center justify-center">
+                            <span class="text-6xl font-bold text-white/20">SH</span>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+                            <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center text-black text-2xl hover:scale-110 transition-transform cursor-pointer hover-trigger" data-cursor="hovered">
+                                <i class="fas fa-play ml-1"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-1 group-hover:text-yellow-400 transition-colors">Shaggy</h3>
+                            <p class="font-mono text-xs text-gray-500 mb-3">DANCEHALL • REGGAE FUSION</p>
+                        </div>
+                        <span class="text-xs border border-white/20 px-2 py-1 rounded font-mono">ACTIVE</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4 line-clamp-2">Mr. Boombastic. Multi-platinum selling artist with a distinctive vocal style.</p>
+                    <div class="flex gap-2">
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">It Wasn't Me</span>
+                        <span class="text-xs bg-white/10 px-2 py-1 rounded">Angel</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOD CATALOG PAGE -->
+    <div id="page-food" class="page-section">
+        <div class="pt-32 pb-20 px-6 md:px-20 bg-gradient-to-b from-black to-[#1a1505] min-h-screen">
+            <div class="text-center mb-16">
+                <h3 class="font-mono text-yellow-400 mb-2">CATALOG 02</h3>
+                <h1 class="text-7xl md:text-9xl font-bold glitch" data-text="THE FLAVOR">THE FLAVOR</h1>
+                <p class="font-serif text-xl text-gray-400 mt-4 max-w-2xl mx-auto">A culinary journey through spices, smoke, and sunshine. Click a dish to reveal the recipe secrets.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+                
+                <!-- Jerk Chicken -->
+                <div class="food-card group h-[500px] perspective-1000 cursor-pointer hover-trigger" data-cursor="hovered">
+                    <div class="food-card-inner relative w-full h-full">
+                        <div class="food-card-front absolute w-full h-full rounded-xl overflow-hidden shadow-2xl">
+                            <img src="https://kimi-web-img.moonshot.cn/img/cdn.britannica.com/38efcf341b1ab40916c8403146b5385f37d5ce60.jpg" class="w-full h-full object-cover" alt="Jerk Chicken">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 p-8">
+                                <h3 class="text-4xl font-bold text-yellow-400">JERK CHICKEN</h3>
+                                <p class="font-mono text-xs text-gray-300 mt-2">MAIN COURSE • SPICY</p>
+                            </div>
+                        </div>
+                        <div class="food-card-back absolute w-full h-full bg-zinc-900 rounded-xl p-8 flex flex-col justify-center items-center text-center border border-yellow-400/30">
+                            <h3 class="text-2xl font-bold text-yellow-400 mb-4">THE SECRET</h3>
+                            <ul class="text-sm text-gray-300 space-y-2 mb-6 font-mono">
+                                <li>Scotch Bonnet Peppers</li>
+                                <li>Allspice (Pimento)</li>
+                                <li>Scallions & Thyme</li>
+                                <li>Pimento Wood Smoke</li>
+                            </ul>
+                            <button class="bg-yellow-400 text-black px-6 py-2 font-bold text-sm hover:bg-white transition-colors">VIEW RECIPE</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ackee & Saltfish -->
+                <div class="food-card group h-[500px] perspective-1000 cursor-pointer hover-trigger" data-cursor="hovered">
+                    <div class="food-card-inner relative w-full h-full">
+                        <div class="food-card-front absolute w-full h-full rounded-xl overflow-hidden shadow-2xl">
+                            <div class="w-full h-full bg-gradient-to-br from-yellow-600 to-yellow-900 flex items-center justify-center">
+                                <span class="text-8xl opacity-20">🍳</span>
+                            </div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 p-8">
+                                <h3 class="text-4xl font-bold text-white">ACKEE & SALTFISH</h3>
+                                <p class="font-mono text-xs text-gray-300 mt-2">BREAKFAST • NATIONAL DISH</p>
+                            </div>
+                        </div>
+                        <div class="food-card-back absolute w-full h-full bg-zinc-900 rounded-xl p-8 flex flex-col justify-center items-center text-center border border-white/30">
+                            <h3 class="text-2xl font-bold text-white mb-4">NATIONAL DISH</h3>
+                            <ul class="text-sm text-gray-300 space-y-2 mb-6 font-mono">
+                                <li>Salted Codfish</li>
+                                <li>Ackee Fruit</li>
+                                <li>Peppers & Tomatoes</li>
+                                <li>Served with Dumplings</li>
+                            </ul>
+                            <button class="bg-white text-black px-6 py-2 font-bold text-sm hover:bg-yellow-400 transition-colors">VIEW RECIPE</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patties -->
+                <div class="food-card group h-[500px] perspective-1000 cursor-pointer hover-trigger" data-cursor="hovered">
+                    <div class="food-card-inner relative w-full h-full">
+                        <div class="food-card-front absolute w-full h-full rounded-xl overflow-hidden shadow-2xl">
+                            <div class="w-full h-full bg-gradient-to-br from-orange-600 to-orange-900 flex items-center justify-center">
+                                <span class="text-8xl opacity-20">🥟</span>
+                            </div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 p-8">
+                                <h3 class="text-4xl font-bold text-orange-400">JAMAICAN PATTY</h3>
+                                <p class="font-mono text-xs text-gray-300 mt-2">SNACK • PASTRY</p>
+                            </div>
+                        </div>
+                        <div class="food-card-back absolute w-full h-full bg-zinc-900 rounded-xl p-8 flex flex-col justify-center items-center text-center border border-orange-400/30">
+                            <h3 class="text-2xl font-bold text-orange-400 mb-4">THE PERFECT CRUST</h3>
+                            <ul class="text-sm text-gray-300 space-y-2 mb-6 font-mono">
+                                <li>Turmeric Pastry</li>
+                                <li>Spiced Ground Beef</li>
+                                <li>Curry & Cumin</li>
+                                <li>Baked to Golden</li>
+                            </ul>
+                            <button class="bg-orange-400 text-black px-6 py-2 font-bold text-sm hover:bg-white transition-colors">VIEW RECIPE</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Curry Goat -->
+                <div class="food-card group h-[500px] perspective-1000 cursor-pointer hover-trigger" data-cursor="hovered">
+                    <div class="food-card-inner relative w-full h-full">
+                        <div class="food-card-front absolute w-full h-full rounded-xl overflow-hidden shadow-2xl">
+                            <div class="w-full h-full bg-gradient-to-br from-red-800 to-red-950 flex items-center justify-center">
+                                <span class="text-8xl opacity-20">🍖</span>
+                            </div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 p-8">
+                                <h3 class="text-4xl font-bold text-red-400">CURRY GOAT</h3>
+                                <p class="font-mono text-xs text-gray-300 mt-2">MAIN COURSE • PARTY FOOD</p>
+                            </div>
+                        </div>
+                        <div class="food-card-back absolute w-full h-full bg-zinc-900 rounded-xl p-8 flex flex-col justify-center items-center text-center border border-red-400/30">
+                            <h3 class="text-2xl font-bold text-red-400 mb-4">SLOW COOKED</h3>
+                            <ul class="text-sm text-gray-300 space-y-2 mb-6 font-mono">
+                                <li>Goat Meat (Mutton)</li>
+                                <li>Jamaican Curry Powder</li>
+                                <li>Potatoes & Thyme</li>
+                                <li>Scotch Bonnet Heat</li>
+                            </ul>
+                            <button class="bg-red-400 text-black px-6 py-2 font-bold text-sm hover:bg-white transition-colors">VIEW RECIPE</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Escovitch Fish -->
+                <div class="food-card group h-[500px] perspective-1000 cursor-pointer hover-trigger" data-cursor="hovered">
+                    <div class="food-card-inner relative w-full h-full">
+                        <div class="food-card-front absolute w-full h-full rounded-xl overflow-hidden shadow-2xl">
+                            <img src="https://kimi-web-img.moonshot.cn/img/www.sandals.co.uk/99e2a534038ba2c25a72ed2b6a5749c1aba19603.png" class="w-full h-full object-cover" alt="Escovitch Fish">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 p-8">
+                                <h3 class="text-4xl font-bold text-cyan-400">ESCOVITCH FISH</h3>
+                                <p class="font-mono text-xs text-gray-300 mt-2">SEAFOOD • TANGY</p>
+                            </div>
+                        </div>
+                        <div class="food-card-back absolute w-full h-full bg-zinc-900 rounded-xl p-8 flex flex-col justify-center items-center text-center border border-cyan-400/30">
+                            <h3 class="text-2xl font-bold text-cyan-400 mb-4">PICKLED PERFECTION</h3>
+                            <ul class="text-sm text-gray-300 space-y-2 mb-6 font-mono">
+                                <li>Red Snapper</li>
+                                <li>Vinegar & Pickling Spice</li>
+                                <li>Carrots & Onions</li>
+                                <li>Scotch Bonnet Slices</li>
+                            </ul>
+                            <button class="bg-cyan-400 text-black px-6 py-2 font-bold text-sm hover:bg-white transition-colors">VIEW RECIPE</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rice & Peas -->
+                <div class="food-card group h-[500px] perspective-1000 cursor-pointer hover-trigger" data-cursor="hovered">
+                    <div class="food-card-inner relative w-full h-full">
+                        <div class="food-card-front absolute w-full h-full rounded-xl overflow-hidden shadow-2xl">
+                            <div class="w-full h-full bg-gradient-to-br from-green-800 to-green-950 flex items-center justify-center">
+                                <span class="text-8xl opacity-20">🍚</span>
+                            </div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 p-8">
+                                <h3 class="text-4xl font-bold text-green-400">RICE & PEAS</h3>
+                                <p class="font-mono text-xs text-gray-300 mt-2">STAPLE • SIDE DISH</p>
+                            </div>
+                        </div>
+                        <div class="food-card-back absolute w-full h-full bg-zinc-900 rounded-xl p-8 flex flex-col justify-center items-center text-center border border-green-400/30">
+                            <h3 class="text-2xl font-bold text-green-400 mb-4">THE ESSENTIAL</h3>
+                            <ul class="text-sm text-gray-300 space-y-2 mb-6 font-mono">
+                                <li>Gungo Peas or Kidney Beans</li>
+                                <li>Coconut Milk</li>
+                                <li>Scallions & Thyme</li>
+                                <li>Pimento & Ginger</li>
+                            </ul>
+                            <button class="bg-green-400 text-black px-6 py-2 font-bold text-sm hover:bg-white transition-colors">VIEW RECIPE</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- CULTURE CATALOG PAGE -->
+    <div id="page-culture" class="page-section">
+        <div class="pt-32 pb-20 px-6 md:px-20 bg-gradient-to-b from-black to-[#050a1a] min-h-screen">
+            <div class="mb-16">
+                <h3 class="font-mono text-green-500 mb-2">CATALOG 03</h3>
+                <h1 class="text-7xl md:text-9xl font-bold glitch" data-text="THE ROOTS">THE ROOTS</h1>
+                <p class="font-serif text-xl text-gray-400 mt-4 max-w-2xl">Understanding the pillars that hold up the Jamaican identity. From faith to festivals.</p>
+            </div>
+
+            <div class="space-y-8 max-w-6xl mx-auto">
+                
+                <!-- Rastafari -->
+                <div class="group relative overflow-hidden rounded-2xl border border-white/10 hover:border-green-500/50 transition-all duration-500 hover-trigger" data-cursor="hovered">
+                    <div class="absolute inset-0 bg-gradient-to-r from-green-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-0">
+                        <div class="md:col-span-4 h-64 md:h-auto relative overflow-hidden">
+                            <div class="absolute inset-0 bg-green-900 flex items-center justify-center">
+                                <i class="fas fa-leaf text-6xl text-green-500/30"></i>
+                            </div>
+                            <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+                        </div>
+                        <div class="md:col-span-8 p-8 md:p-12 flex flex-col justify-center relative">
+                            <div class="absolute top-4 right-4 font-mono text-6xl text-white/5 font-bold group-hover:text-green-500/20 transition-colors">01</div>
+                            <h3 class="text-3xl md:text-5xl font-bold mb-4 group-hover:text-green-400 transition-colors">RASTAFARI</h3>
+                            <p class="text-gray-400 mb-6 max-w-xl">A religious and social movement originating in Jamaica in the 1930s. It promotes peace, unity, and a connection to Africa (Zion). Dreadlocks are a symbol of the Nazarite vow.</p>
+                            <div class="flex gap-4">
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">HAILE SELASSIE</div>
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">ZION</div>
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">ITAL FOOD</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patois -->
+                <div class="group relative overflow-hidden rounded-2xl border border-white/10 hover:border-yellow-500/50 transition-all duration-500 hover-trigger" data-cursor="hovered">
+                    <div class="absolute inset-0 bg-gradient-to-r from-yellow-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-0">
+                        <div class="md:col-span-8 p-8 md:p-12 flex flex-col justify-center relative order-2 md:order-1">
+                            <div class="absolute top-4 right-4 font-mono text-6xl text-white/5 font-bold group-hover:text-yellow-500/20 transition-colors">02</div>
+                            <h3 class="text-3xl md:text-5xl font-bold mb-4 group-hover:text-yellow-400 transition-colors">PATOIS</h3>
+                            <p class="text-gray-400 mb-6 max-w-xl">Jamaican Patois is an English-based creole language with West African influences. It is the voice of the streets, the music, and the soul of the people.</p>
+                            <div class="flex gap-4">
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">CREOLE</div>
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">LINGUISTICS</div>
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">EXPRESSION</div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-4 h-64 md:h-auto relative overflow-hidden order-1 md:order-2">
+                            <div class="absolute inset-0 bg-yellow-900 flex items-center justify-center">
+                                <i class="fas fa-comments text-6xl text-yellow-500/30"></i>
+                            </div>
+                            <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Festivals -->
+                <div class="group relative overflow-hidden rounded-2xl border border-white/10 hover:border-red-500/50 transition-all duration-500 hover-trigger" data-cursor="hovered">
+                    <div class="absolute inset-0 bg-gradient-to-r from-red-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-0">
+                        <div class="md:col-span-4 h-64 md:h-auto relative overflow-hidden">
+                            <div class="absolute inset-0 bg-red-900 flex items-center justify-center">
+                                <i class="fas fa-music text-6xl text-red-500/30"></i>
+                            </div>
+                            <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+                        </div>
+                        <div class="md:col-span-8 p-8 md:p-12 flex flex-col justify-center relative">
+                            <div class="absolute top-4 right-4 font-mono text-6xl text-white/5 font-bold group-hover:text-red-500/20 transition-colors">03</div>
+                            <h3 class="text-3xl md:text-5xl font-bold mb-4 group-hover:text-red-400 transition-colors">FESTIVALS</h3>
+                            <p class="text-gray-400 mb-6 max-w-xl">From the vibrant costumes of Carnival to the spiritual reverence of Reggae Sumfest, Jamaica knows how to celebrate life, freedom, and music.</p>
+                            <div class="flex gap-4">
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">SUMFEST</div>
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">CARNIVAL</div>
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">REBEL SALUTE</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sports -->
+                <div class="group relative overflow-hidden rounded-2xl border border-white/10 hover:border-cyan-500/50 transition-all duration-500 hover-trigger" data-cursor="hovered">
+                    <div class="absolute inset-0 bg-gradient-to-r from-cyan-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-0">
+                        <div class="md:col-span-8 p-8 md:p-12 flex flex-col justify-center relative order-2 md:order-1">
+                            <div class="absolute top-4 right-4 font-mono text-6xl text-white/5 font-bold group-hover:text-cyan-500/20 transition-colors">04</div>
+                            <h3 class="text-3xl md:text-5xl font-bold mb-4 group-hover:text-cyan-400 transition-colors">ATHLETICS</h3>
+                            <p class="text-gray-400 mb-6 max-w-xl">Sprinting is in the DNA. Home to the fastest man alive, Usain Bolt, Jamaica dominates the track with a fierce pride that unites the entire island.</p>
+                            <div class="flex gap-4">
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">USAIN BOLT</div>
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">SHELLY-ANN</div>
+                                <div class="px-3 py-1 border border-white/20 rounded text-xs font-mono">TRACK & FIELD</div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-4 h-64 md:h-auto relative overflow-hidden order-1 md:order-2">
+                            <div class="absolute inset-0 bg-cyan-900 flex items-center justify-center">
+                                <i class="fas fa-running text-6xl text-cyan-500/30"></i>
+                            </div>
+                            <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-white/10 pt-20 pb-10 px-6 md:px-20">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-20">
+            <div>
+                <h2 class="text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-yellow-400 to-green-600">JAMAICA</h2>
+                <p class="font-serif text-2xl text-gray-400 mt-4">Out of Many, One People.</p>
+            </div>
+            <div class="flex flex-col justify-end items-start md:items-end">
+                <div class="flex gap-6 mb-6">
+                    <a href="#" class="hover:text-yellow-400 transition-colors hover-trigger" data-cursor="hovered">INSTAGRAM</a>
+                    <a href="#" class="hover:text-yellow-400 transition-colors hover-trigger" data-cursor="hovered">TWITTER</a>
+                    <a href="#" class="hover:text-yellow-400 transition-colors hover-trigger" data-cursor="hovered">YOUTUBE</a>
+                </div>
+                <button class="bg-yellow-400 text-black px-10 py-4 font-bold text-xl hover:bg-white transition-colors hover-trigger" data-cursor="hovered">
+                    BOOK A TRIP
+                </button>
+            </div>
+        </div>
+        <div class="text-center font-mono text-xs text-gray-600 border-t border-white/5 pt-8">
+             JAMROCK EXPERIENCE. DESIGNED WITH LOVE.
+        </div>
+    </footer>
+
+    <script>
+        // Router Logic
+        const router = {
+            currentPage: 'home',
+            navigate: function(pageId) {
+                // Hide all pages
+                document.querySelectorAll('.page-section').forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // Show target page
+                const target = document.getElementById(`page-${pageId}`);
+                if (target) {
+                    target.classList.add('active');
+                    window.scrollTo(0, 0);
+                    
+                    // Re-trigger animations for the new page
+                    if(pageId === 'music') initMusicPage();
+                    if(pageId === 'food') initFoodPage();
+                    if(pageId === 'culture') initCulturePage();
+                }
+            }
+        };
+
+        // Custom Cursor Logic
+        const cursor = document.getElementById('cursor');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        function updateCursorListeners() {
+            const hoverTriggers = document.querySelectorAll('.hover-trigger');
+            hoverTriggers.forEach(trigger => {
+                trigger.addEventListener('mouseenter', () => {
+                    const type = trigger.getAttribute('data-cursor');
+                    if(type === 'hovered') cursor.classList.add('hovered');
+                });
+                trigger.addEventListener('mouseleave', () => {
+                    cursor.classList.remove('hovered');
+                });
+            });
+        }
+        updateCursorListeners();
+
+        // Home Page Animations
+        gsap.registerPlugin(ScrollTrigger);
+        
+        gsap.to("#hero-bg", {
+            yPercent: 30,
+            ease: "none",
+            scrollTrigger: {
+                trigger: "header",
+                start: "top top",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        gsap.from("#culture h2", {
+            y: 100,
+            opacity: 0,
+            duration: 1.5,
+            ease: "power4.out",
+            scrollTrigger: {
+                trigger: "#culture",
+                start: "top 70%"
+            }
+        });
+
+        // Music Page Logic
+        function initMusicPage() {
+            const filterBtns = document.querySelectorAll('#music-filters .filter-btn');
+            const cards = document.querySelectorAll('#music-grid .catalog-card');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Update active state
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const filter = btn.getAttribute('data-filter');
+
+                    // Filter cards
+                    cards.forEach(card => {
+                        if (filter === 'all' || card.getAttribute('data-genre') === filter) {
+                            gsap.to(card, {autoAlpha: 1, scale: 1, display: 'block', duration: 0.4});
+                        } else {
+                            gsap.to(card, {autoAlpha: 0, scale: 0.8, display: 'none', duration: 0.4});
+                        }
+                    });
+                });
+            });
+            
+            // Animate entrance
+            gsap.from("#music-grid .catalog-card", {
+                y: 50,
+                opacity: 0,
+                duration: 0.6,
+                stagger: 0.1,
+                ease: "power2.out"
+            });
+        }
+
+        // Food Page Logic
+        function initFoodPage() {
+            // Animate entrance
+            gsap.from(".food-card", {
+                y: 100,
+                opacity: 0,
+                duration: 0.8,
+                stagger: 0.15,
+                ease: "back.out(1.7)"
+            });
+        }
+
+        // Culture Page Logic
+        function initCulturePage() {
+            gsap.from("#page-culture .group", {
+                x: -50,
+                opacity: 0,
+                duration: 0.8,
+                stagger: 0.2,
+                ease: "power3.out"
+            });
+        }
+
+        // Horizontal Scroll Drag for Nature
+        const slider = document.getElementById('nature-scroll');
+        if(slider) {
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+
+            slider.addEventListener('mousedown', (e) => {
+                isDown = true;
+                slider.classList.add('cursor-grabbing');
+                startX = e.pageX - slider.offsetLeft;
+                scrollLeft = slider.scrollLeft;
+            });
+            slider.addEventListener('mouseleave', () => {
+                isDown = false;
+                slider.classList.remove('cursor-grabbing');
+            });
+            slider.addEventListener('mouseup', () => {
+                isDown = false;
+                slider.classList.remove('cursor-grabbing');
+            });
+            slider.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - slider.offsetLeft;
+                const walk = (x - startX) * 2; 
+                slider.scrollLeft = scrollLeft - walk;
+            });
+        }
+    </script>
+</body>
+</html>
